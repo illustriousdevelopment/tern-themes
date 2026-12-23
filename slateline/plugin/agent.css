@@ -1,0 +1,72 @@
+/*
+ * Agent state on the agent pane you're looking at.
+ *
+ * Tern marks only Carly-run agents as `.working`, and panes carry no attribute naming their
+ * agent's state, so window.luau watches `agent_state` and swaps in agent-working.css or
+ * agent-waiting.css as sheet `plugin:local:slateline:agent-state` for the focused agent pane.
+ * This sheet holds what both share; the swapped sheets only switch it on.
+ */
+
+/* Waiting on you: an amber vignette breathes in from the pane's edges. */
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    z-index: 7;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    background: rgb(from var(--warn) r g b / 4%);
+    box-shadow:
+        inset 0 0 0 1px rgb(from var(--warn) r g b / 70%),
+        inset 0 0 64px rgb(from var(--warn) r g b / 24%);
+    transition: opacity 300ms ease-out, visibility 0s linear 300ms;
+}
+@keyframes slAgentPulse {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+/* Working: a comet runs along each edge of the pane, all four turning clockwise.
+ *
+ * Each edge is a 2px strip twice the edge's length holding two comets one edge apart; sliding
+ * it by half its length with `transform` loops seamlessly. An earlier version drew one light
+ * round the whole border with perimeter-gradient behind a mask, which made Tern re-render a
+ * pane-sized masked layer every frame: GPU time p95 9 → 15 ms and frames over 8 ms 28 → 104
+ * in a 3 s capture, so the light stalled whenever streaming tokens added work. These strips
+ * cost about the same as no effect at all (GPU p95 10 ms, 27 frames over 8 ms).
+ *
+ * Tern's .tn-glow container (overflow: hidden, inset 0) hosts the four strips: .tn-glow-ring
+ * (top), .tn-glow-band (bottom, inside .tn-glow-bloom), ::before (left) and ::after (right).
+ */
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent .tn-glow {
+    --sl-run-stops:
+        transparent 0%, transparent 22%,
+        rgb(from var(--accent) r g b / 12%) 36%,
+        rgb(from var(--accent) r g b / 85%) 49.4%,
+        #ffffff 49.8%, transparent 50%,
+        transparent 72%,
+        rgb(from var(--accent) r g b / 12%) 86%,
+        rgb(from var(--accent) r g b / 85%) 99.4%,
+        #ffffff 99.8%, transparent 100%;
+}
+@keyframes slRunRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes slRunLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes slRunDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+@keyframes slRunUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+/* Other tabs: an agent waiting on you pulses its sidebar tile. */
+html.tn-themed[data-theme='dark'] #sidebar .tn-dk-c[data-st='waiting'] {
+    animation: slTilePulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes slTilePulse {
+    from { box-shadow: 0 0 0 0 rgb(from var(--warn) r g b / 0%); }
+    to { box-shadow: 0 0 0 2px rgb(from var(--warn) r g b / 85%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.tn-themed[data-theme='dark'] #sidebar .tn-dk-c[data-st='waiting'] {
+        animation: none;
+        box-shadow: 0 0 0 2px rgb(from var(--warn) r g b / 85%);
+    }
+}

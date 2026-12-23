@@ -1,0 +1,283 @@
+/*
+ * The widget bar (Tern 0.9.17+, formerly the status line), redrawn in Slateline.
+ *
+ * Tern's own widgets (directory, branch, running command, scrollback, size) stay as they are,
+ * squared off. The powerline plugin's widgets (`.wg[data-widget='powerline/<id>']`: music, kube,
+ * cpu, date, clock, host) sit at the right end and are drawn as one chevron chain.
+ *
+ * The chain is tonal: segments step between two greys, values are plain ink, and colour only
+ * means something (blue: music playing; amber: CPU busy; red: an error). The hostname is the one
+ * light block that ends the chain.
+ *
+ * Each segment paints its own chevron with background layers, which frees both pseudo-elements
+ * for the hover "race track": two comets orbiting the segment's full outline, through the arrow
+ * of the segment after it.
+ *   ::before  the whole segment: its top and bottom edges and its own arrow
+ *   ::after   the arrow box (0 → 12px): while the segment before it is hovered, the part of
+ *             that segment's outline that runs round this arrow
+ * Race-track layers and keyframes are generated into statusline.gen.css by
+ * tools/gen_statusline.py.
+ */
+
+/* ── Bar ──────────────────────────────────────────────────────────────── */
+
+html.tn-themed[data-theme='dark'] #widgetbar {
+    /* Two greys alternate down the chain; neighbours always differ, so every arrow reads. */
+    --pl-music: var(--sl-raise);
+    --pl-kube: var(--sl-card);
+    --pl-cpu: var(--sl-raise);
+    --pl-date: var(--sl-card);
+    --pl-host: var(--sl-ink);
+    --pl-error: #5c2630;
+    --sl-ink-music: var(--sl-ink-2);
+    --sl-ink-kube: var(--sl-ink-2);
+    --sl-ink-cpu: var(--sl-ink-2);
+    --sl-ink-date: var(--sl-ink-3);
+    --sl-ink-clock: var(--sl-ink);
+    --sl-ink-host: var(--sl-void);
+    --sl-ink-error: #ffb4b9;
+    padding-left: 3px;
+    padding-right: 3px;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg-row {
+    position: relative;
+    gap: 14px;
+    padding-left: 12px;
+    background-color: var(--sl-void);
+    /* Blue corner marks on the left end, like the focused pane's. */
+    background-image:
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue));
+    background-position: left top, left top, left bottom;
+    background-size: 8px 2px, 2px 100%, 8px 2px;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+    /* Figures keep one width, so a ticking value never nudges the widgets after it. */
+    font-variant-numeric: tabular-nums;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg-row:hover {
+    box-shadow: inset 0 0 0 1px var(--sl-line-2);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg {
+    border-radius: 0;
+    font-size: 12px;
+}
+
+/* ── The status widget: a flush, right-aligned chain ──────────────────── */
+
+/* Powerline widgets sit flush: no gap between them, so the chevrons interlock. */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline'] + .wg-host + .wg[data-plugin='powerline'] {
+    margin-left: -14px;
+}
+
+/* ── Segments ─────────────────────────────────────────────────────────── */
+
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline'] {
+    --segment: var(--pl-host);
+    --segment-ink: var(--sl-ink-host);
+    --previous: transparent;
+    position: relative;
+    z-index: 0;  /* its own stacking context: the race track (z −1) sits under its text */
+    flex: none;
+    min-width: 0;
+    height: 26px;
+    gap: 0;
+    padding: 0 10px 0 21px;
+    overflow: hidden;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    color: var(--segment-ink);
+    font: 500 12px/26px monospace;
+    font-family: var(--sl-face);
+    white-space: nowrap;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']:is(:hover, :active, .open) {
+    color: var(--segment-ink);
+    box-shadow: none;
+    transform: none;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline'] .wg-ico {
+    display: none;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline'] .wg-v {
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Colours and the colour behind each arrow (the segment before it). */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/music'] {
+    --segment: var(--pl-music);
+    --segment-ink: var(--sl-ink-music);
+    max-width: 180px;
+}
+/* Live: the one blue in the chain. */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/music'][data-tone='accent'] {
+    --segment-ink: var(--sl-blue-ink);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/music'][data-tone='error'] {
+    --segment: var(--pl-error);
+    --segment-ink: var(--sl-ink-error);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/kube'] {
+    --segment: var(--pl-kube);
+    --segment-ink: var(--sl-ink-kube);
+    --previous: var(--pl-music);
+    max-width: 170px;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/kube'][data-tone='error'] {
+    --segment: var(--pl-error);
+    --segment-ink: var(--sl-ink-error);
+    --previous: var(--pl-music);
+    max-width: 190px;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/music'][data-tone='error'] + .wg-host + .wg[data-widget='powerline/kube'] {
+    --previous: var(--pl-error);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/cpu'] {
+    --segment: var(--pl-cpu);
+    --segment-ink: var(--sl-ink-cpu);
+    --previous: var(--pl-kube);
+    white-space: pre;
+}
+/* Its widest reading, drawn unseen, holds the width steady as the figure changes. */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/cpu'] .wg-v::before {
+    content: 'CPU 100.0%';
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/cpu'][data-tone='warn'] {
+    --segment-ink: #f5a524;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/kube'][data-tone='error'] + .wg-host + .wg[data-widget='powerline/cpu'] {
+    --previous: var(--pl-error);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/date'] {
+    --segment: var(--pl-date);
+    --segment-ink: var(--sl-ink-date);
+    --previous: var(--pl-cpu);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/clock'] {
+    --segment: var(--pl-date);
+    --segment-ink: var(--sl-ink-clock);
+    --previous: var(--pl-date);
+    padding-left: 14px;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/host'] {
+    --previous: var(--pl-date);
+    max-width: 240px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/remote'] {
+    --segment: var(--pl-kube);
+    --segment-ink: var(--sl-ink-kube);
+    flex-shrink: 1;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg:not([data-plugin='powerline']) + .wg-host + .wg[data-plugin='powerline'] {
+    --previous: transparent;
+}
+
+/* Race-track inks: each segment also knows the ink of the segment before it. */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline'] {
+    --sl-prev-ink: var(--segment-ink);
+    --sl-run: var(--segment-ink);
+    --sl-track: rgb(from var(--segment-ink) r g b / 30%);
+    --sl-prev-run: var(--sl-prev-ink);
+    --sl-prev-track: rgb(from var(--sl-prev-ink) r g b / 30%);
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/kube'] { --sl-prev-ink: var(--sl-ink-music); }
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/cpu'] { --sl-prev-ink: var(--sl-ink-kube); }
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/date'] { --sl-prev-ink: var(--sl-ink-cpu); }
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/clock'] { --sl-prev-ink: var(--sl-ink-date); }
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/host'] { --sl-prev-ink: var(--sl-ink-clock); }
+
+/* ── Chevrons painted as layers: arrow halves, body, previous colour behind the arrow ── */
+
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline'] {
+    background-color: transparent;
+    background-image:
+        linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--segment) calc(50% + 0.5px)),
+        linear-gradient(to top right, transparent calc(50% - 0.5px), var(--segment) calc(50% + 0.5px)),
+        linear-gradient(var(--segment), var(--segment)),
+        linear-gradient(var(--previous), var(--previous));
+    background-size: 12px 50%, 12px 50%, calc(100% - 12px) 100%, 12px 100%;
+    background-position: 0px 0px, 0px 100%, 12px 0px, 0px 0px;
+    background-repeat: no-repeat;
+}
+/* Date and time share a colour; a hairline divides them instead of an arrow. */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/clock'] {
+    background-image:
+        linear-gradient(var(--sl-line-2), var(--sl-line-2)),
+        linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--segment) calc(50% + 0.5px)),
+        linear-gradient(to top right, transparent calc(50% - 0.5px), var(--segment) calc(50% + 0.5px)),
+        linear-gradient(var(--segment), var(--segment)),
+        linear-gradient(var(--previous), var(--previous));
+    background-size: 1px 12px, 12px 50%, 12px 50%, calc(100% - 12px) 100%, 12px 100%;
+    background-position: 4px 7px, 0px 0px, 0px 100%, 12px 0px, 0px 0px;
+}
+
+/* ── Race track: box geometry. Layers, motion and hover state are in statusline.gen.css. ── */
+
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']::before,
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']::before {
+    z-index: -1;
+    right: 0;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']::after {
+    z-index: 1;
+    width: 12px;
+}
+
+/* ── Narrow windows: give the chain room before dropping information ──── */
+
+/* Folder: just its name (the parent path is in the hover card), never squeezed to "…". */
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='cwd'] {
+    flex: 0 1 auto;
+    min-width: 96px;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='cwd'] .wg-cwd-dim {
+    display: none;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='run'] {
+    min-width: 0;
+    flex-shrink: 1;
+}
+/* On an agent pane the running command is omp's own launch line (`omp --resume …`). */
+html.tn-themed[data-theme='dark']:has(.tn-stage > .tn-pane.agent.on) #widgetbar .wg[data-widget='run'] {
+    display: none;
+}
+html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='git'] {
+    flex: none;
+}
+@media (max-width: 1400px) {
+    html.tn-themed[data-theme='dark'] #widgetbar .wg:is([data-widget='lines'], [data-widget='size']) {
+        display: none;
+    }
+}
+@media (max-width: 900px) {
+    html.tn-themed[data-theme='dark'] #widgetbar :is(.wg[data-widget='powerline/date'], .wg[data-widget='powerline/cpu']) {
+        display: none;
+    }
+    html.tn-themed[data-theme='dark'] #widgetbar .wg[data-widget='powerline/clock'] {
+        --previous: var(--pl-kube);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']::before,
+    html.tn-themed[data-theme='dark'] #widgetbar .wg[data-plugin='powerline']::after {
+        animation: none !important;
+    }
+}

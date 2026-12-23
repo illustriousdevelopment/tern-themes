@@ -1,0 +1,7 @@
+schema = 1
+id = "slateline"
+name = "Slateline chrome"
+version = "1.0.0"
+description = "Slate, hairline, all-mono chrome with bracketed labels and corner-marked focus."
+window = "window.luau"
+styles = ["slateline.css", "statusline.css", "statusline.gen.css", "agent.css"]

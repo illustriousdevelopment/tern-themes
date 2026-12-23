@@ -1,0 +1,61 @@
+/* Swapped in by window.luau while the focused agent pane's agent is working; see agent.css. */
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 450ms ease-out, visibility 0s;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow-bloom {
+    filter: none;  /* the bloom's blur would repaint the whole pane every frame */
+    opacity: 1;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on :is(.tn-glow-ring, .tn-glow-band) {
+    inset: auto;
+    left: 0;
+    width: 200%;
+    height: 2px;
+    padding: 0;
+    border-radius: 0;
+    -webkit-mask: none;
+    mask: none;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow-ring {
+    top: 0;
+    background-image: linear-gradient(90deg, var(--sl-run-stops));
+    animation: slRunRight 4.2s linear infinite;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow-band {
+    bottom: 0;
+    background-image: linear-gradient(270deg, var(--sl-run-stops));
+    animation: slRunLeft 4.2s linear infinite;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::before,
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 200%;
+    pointer-events: none;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::after {
+    right: 0;
+    background-image: linear-gradient(180deg, var(--sl-run-stops));
+    animation: slRunDown 3s linear infinite;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::before {
+    left: 0;
+    background-image: linear-gradient(0deg, var(--sl-run-stops));
+    animation: slRunUp 3s linear infinite;
+}
+html.inactive.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on :is(.tn-glow-ring, .tn-glow-band),
+html.inactive.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::before,
+html.inactive.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::after {
+    animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+    html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on :is(.tn-glow-ring, .tn-glow-band),
+    html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::before,
+    html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on .tn-glow::after {
+        animation: none;
+    }
+}

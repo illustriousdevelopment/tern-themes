@@ -1,0 +1,532 @@
+/*
+ * Slateline: hairline, all-mono chrome for Tern's dark appearance.
+ *
+ * The palette mirrors theme/slateline.json. It is restated here so the chrome keeps its
+ * colours whatever else is loaded: the doubled class outranks other plugins' sheets that pin
+ * Tern's surface variables with !important.
+ *
+ * --sl-face names the UI face. Change it to any monospace you have; the list falls back to
+ * the system's.
+ */
+html.tn-themed.tn-themed[data-theme='dark'] {
+    --sl-void: #1d2529;
+    --sl-base: #273136;
+    --sl-card: #2d383e;
+    --sl-raise: #354249;
+    --sl-line: #34424a;
+    --sl-line-2: #43535c;
+    --sl-ink: #d5d8dd;
+    --sl-ink-2: #9aa0a9;
+    --sl-ink-3: #6b717b;
+    --sl-ink-4: #434852;
+    --sl-blue: #2f7dff;
+    --sl-blue-ink: #6ea8ff;
+    --sl-steel: #5b7bb0;
+    --sl-corner: 9px;
+    --sl-face: 'Berkeley Mono Variable', 'Berkeley Mono', 'Ioskeley Mono Term', ui-monospace, 'SF Mono', Menlo, monospace;
+
+    --tv-bg: var(--sl-base) !important;
+    --tv-cur: var(--sl-blue) !important;
+    --tv-cur-ink: var(--sl-void) !important;
+    --page: var(--sl-void) !important;
+    --panel: var(--sl-base) !important;
+    --card: var(--sl-card) !important;
+    --raise: var(--sl-raise) !important;
+    --code-bg: var(--sl-void) !important;
+    --tbl-head: var(--sl-card) !important;
+    --topbar-bg: var(--sl-void) !important;
+    --pop-bg: var(--sl-card) !important;
+    --fog: var(--sl-base);
+    --accent: var(--sl-blue) !important;
+    --accent-ink: var(--sl-blue-ink) !important;
+    --accent-fill: #1f6feb !important;
+    --a1: #4c8dff;
+    --a2: #2f7dff;
+    --grad: linear-gradient(90deg, var(--sl-blue), var(--sl-blue));
+    --grad-ink: #ffffff;
+    --t1: var(--sl-ink);
+    --t2: var(--sl-ink-2);
+    --t3: var(--sl-ink-3);
+    --t4: var(--sl-ink-4);
+    --ink: var(--sl-ink);
+    --ok: #3fb950;
+    --warn: #f5a524;
+    --bad: #f2545b;
+    --live: #a78bfa;
+    --rail: var(--sl-blue);
+    --sheet-drop: 0 0 0 1px var(--sl-line-2), 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+    /* Sheets and popovers are solid: Slateline drops Tern's backdrop blur, so its translucent
+       fills would let the terminal show through. */
+    --modal-fill: var(--sl-card) !important;
+    --pop-fill: var(--sl-card) !important;
+    --pop-face: var(--sl-card) !important;
+    --modal-filter: none;
+    --r-chip: 0px;
+    --r-ctl: 0px;
+    --r-card: 0px;
+    --r-panel: 0px;
+    --tn-island-r: 0px;
+    --tn-tile-r: 0px;
+    /* Tern sets the UI faces inline from Settings › Appearance; only !important wins. */
+    --sans: var(--sl-face) !important;
+    --mono: var(--sl-face) !important;
+
+    caret-color: var(--sl-blue);
+}
+
+html.tn-themed.tn-themed[data-theme='dark'] input,
+html.tn-themed.tn-themed[data-theme='dark'] textarea {
+    caret-color: var(--sl-blue) !important;
+}
+
+/*
+ * Corner marks: four L-shaped ticks drawn with gradients, no extra elements.
+ * Declared on the consumers so each can size them with its own --sl-corner.
+ */
+html.tn-themed[data-theme='dark'] #sidebar .nav-row.on,
+html.tn-themed[data-theme='dark'] #tabbar .tt.on,
+html.tn-themed[data-theme='dark'] .tn-stage .tn-pane.multi:is(.on, .was):not(.headed) .tn-body::before {
+    background-image:
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue)),
+        linear-gradient(var(--sl-blue), var(--sl-blue));
+    background-position:
+        left top, left top, right top, right top,
+        left bottom, left bottom, right bottom, right bottom;
+    background-size:
+        var(--sl-corner) 2px, 2px var(--sl-corner), var(--sl-corner) 2px, 2px var(--sl-corner),
+        var(--sl-corner) 2px, 2px var(--sl-corner), var(--sl-corner) 2px, 2px var(--sl-corner);
+    background-repeat: no-repeat;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+
+html.tn-themed[data-theme='dark'] #sidebar {
+    background: var(--sl-void);
+    box-shadow: inset -1px 0 0 var(--sl-line);
+}
+
+html.tn-themed[data-theme='dark'] #sidebar .nav-head {
+    height: 26px;
+    gap: 5px;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: none;
+    color: var(--sl-ink-4);
+}
+/* The brackets hug the name ("[DEFAULT]"); the chevron, count and actions keep to the right. */
+html.tn-themed[data-theme='dark'] #sidebar .nav-head::before {
+    content: '[';
+    order: -1;
+    margin-right: -4px;
+    color: var(--sl-ink-4);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-head::after {
+    content: ']';
+    margin-left: -4px;
+    margin-right: auto;
+    color: var(--sl-ink-4);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-head > .lbl {
+    flex: 0 1 auto;
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-head > :is(.chev, .n, .act) {
+    order: 1;
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-head .chev {
+    opacity: 0.55;
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-head .n {
+    letter-spacing: 0;
+    color: var(--sl-ink-4);
+}
+html.tn-themed[data-theme='dark'] #sidebar .g-sp-cur .nav-head,
+html.tn-themed[data-theme='dark'] #sidebar .g-sp-cur .nav-head::before,
+html.tn-themed[data-theme='dark'] #sidebar .g-sp-cur .nav-head::after {
+    color: var(--sl-steel);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-head:hover {
+    color: var(--sl-blue-ink);
+}
+
+html.tn-themed[data-theme='dark'] #sidebar .nav-row {
+    height: 28px;
+    border-radius: 0;
+    font-size: 12.5px;
+    color: var(--sl-ink-3);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-row:hover {
+    background: rgb(from var(--sl-ink) r g b / 4%);
+    color: var(--sl-ink);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-row.on {
+    --sl-corner: 6px;
+    color: var(--sl-ink);
+    background-color: rgb(from var(--sl-blue) r g b / 9%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--sl-blue) r g b / 28%);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-row .meta {
+    font-size: 11px;
+    color: var(--sl-ink-4);
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-row.on .meta {
+    color: var(--sl-steel);
+}
+
+html.tn-themed[data-theme='dark'] #sidebar .tn-vt-find {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--sl-line-2);
+}
+html.tn-themed[data-theme='dark'] #sidebar .tn-vt-find:focus-within {
+    box-shadow: inset 0 0 0 1px rgb(from var(--sl-blue) r g b / 60%);
+}
+html.tn-themed[data-theme='dark'] #sidebar .tn-vt-q {
+    background: transparent;
+}
+
+html.tn-themed[data-theme='dark'] #tabbar :is(.tb-row, .tn-session-tab, .tn-peers) {
+    border-radius: 0;
+}
+
+/* Top tabs (Horizontal tabs): the void strip, square tabs, the shown one marked like a side tab. */
+html.tn-themed[data-theme='dark'] #tabbar {
+    background: var(--sl-void);
+    box-shadow: inset 0 -1px 0 var(--sl-line);
+}
+html.tn-themed[data-theme='dark'] #tabbar .tt {
+    border-radius: 0;
+    font-size: 12px;
+    color: var(--sl-ink-3);
+}
+html.tn-themed[data-theme='dark'] #tabbar .tt:hover {
+    background-color: rgb(from var(--sl-ink) r g b / 4%);
+    color: var(--sl-ink);
+}
+html.tn-themed[data-theme='dark'] #tabbar .tt.on {
+    --sl-corner: 6px;
+    color: var(--sl-ink);
+    background-color: rgb(from var(--sl-blue) r g b / 9%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--sl-blue) r g b / 28%);
+}
+html.tn-themed[data-theme='dark'] #tabbar .tn-tx {
+    border-radius: 0;
+}
+
+/* ── Panes: hairline cards on the void, corner-marked focus ──────────── */
+
+html.tn-themed[data-theme='dark'] #panel {
+    background: var(--sl-void);
+}
+
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane {
+    padding: 3px;
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    z-index: 8;
+    pointer-events: none;
+    border: 1px solid var(--sl-line);
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.on::after {
+    border-color: var(--sl-line-2);
+}
+
+/* Tern's focus cue is a 1px gradient across the top; widen it into corner marks. */
+html.tn-themed[data-theme='dark'] .tn-stage .tn-pane.multi:is(.on, .was):not(.headed) .tn-body::before {
+    inset: 0;
+    height: auto;
+    z-index: 9;
+    opacity: 1;
+}
+
+html.tn-themed[data-theme='dark'] .tn-div::before {
+    background: transparent;
+}
+html.tn-themed[data-theme='dark'] .tn-div:hover::before,
+html.tn-themed[data-theme='dark'] .tn-div.dragging::before {
+    background: rgb(from var(--sl-blue) r g b / 70%);
+}
+
+html.tn-themed[data-theme='dark'] .tn-grip {
+    border-radius: 0;
+    background: var(--sl-card);
+    box-shadow: 0 0 0 1px var(--sl-line-2);
+}
+
+html.tn-themed[data-theme='dark'] .tv-thumb {
+    border-radius: 0;
+    width: 3px;
+}
+
+/* ── Overlays ─────────────────────────────────────────────────────────── */
+
+html.tn-themed[data-theme='dark'] :is(.cmdk, .tn-ib, .tn-find, .tn-cmp, .tn-crumbs, .dlg-card, .mdl, .tn-hd, .tn-op) {
+    border-radius: 0;
+    box-shadow: 0 0 0 1px var(--sl-line-2), 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+}
+html.tn-themed[data-theme='dark'] :is(.kbd, .btn, .icon-btn, .chip, .badge) {
+    border-radius: 0;
+}
+/* Caps are for section labels only; controls and hints stay in sentence case. */
+html.tn-themed[data-theme='dark'] .tn-ib-t {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+html.tn-themed[data-theme='dark'] :is(.tn-ib-clear, .ck-foot) {
+    font-size: 11px;
+}
+html.tn-themed[data-theme='dark'] .tn-ib-t {
+    color: var(--sl-steel);
+}
+html.tn-themed[data-theme='dark'] .tn-ib-t::before {
+    content: '[ ';
+}
+html.tn-themed[data-theme='dark'] .tn-ib-t::after {
+    content: ' ]';
+}
+
+html.tn-themed[data-theme='dark'] .cmdk :is(.ck-top input, .tn-pl-scope, .ck-item) {
+    border-radius: 0;
+}
+html.tn-themed[data-theme='dark'] .cmdk .ck-top input {
+    background: transparent;
+    box-shadow: inset 0 -1px 0 var(--sl-line-2);
+}
+html.tn-themed[data-theme='dark'] .cmdk .tn-pl-scope {
+    font-size: 12px;
+}
+html.tn-themed[data-theme='dark'] .cmdk .ck-group {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+html.tn-themed[data-theme='dark'] .cmdk .ck-group {
+    color: var(--sl-steel);
+}
+html.tn-themed[data-theme='dark'] .cmdk .ck-item[aria-selected='true'] {
+    background: rgb(from var(--sl-blue) r g b / 10%);
+    box-shadow: inset 2px 0 0 var(--sl-blue);
+}
+
+/* ── omp agent surfaces ───────────────────────────────────────────────── */
+
+html.tn-themed[data-theme='dark'] :is(.sf-col[data-role='omp.editor'], .sf-col[data-role^='omp.editor.']) {
+    border-radius: 0;
+    background: var(--sl-card);
+    box-shadow: 0 0 0 1px var(--sl-line-2);
+}
+/* The editor's ::before is a glossy wash and radial highlight; flat surfaces only here. */
+html.tn-themed[data-theme='dark'] :is(.sf-col[data-role='omp.editor'], .sf-col[data-role^='omp.editor.'])::before {
+    background: none;
+}
+html.tn-themed[data-theme='dark'] :is(.sf-col[data-role='omp.editor'], .sf-col[data-role^='omp.editor.']) .sf-act {
+    border-radius: 0;
+}
+html.tn-themed[data-theme='dark'] :is([data-role='omp.composer.stop'], .sf-card[data-role='omp.composer.chip'], .sf-overlay[data-role='omp.autocomplete'] .sf-ov-card) {
+    border-radius: 0;
+}
+
+html.tn-themed[data-theme='dark'] .sf-tool-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+html.tn-themed[data-theme='dark'] .sf-tool-body > .sf-col {
+    border-radius: 0;
+    background: var(--sl-void);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+}
+
+/* ── Tab icons: bigger tiles, coloured by the tab's colour ──────────────
+ * window.luau gives each tab Tern's own tab colour from its title prefix ("API: …"), which
+ * Tern exposes as [data-tc]; a colour picked from the tab menu wins. Uncoloured tabs stay steel.
+ */
+html.tn-themed[data-theme='dark'] #sidebar .nav-row { --sl-tab: var(--sl-steel); }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='blue'] { --sl-tab: var(--sl-blue); }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='green'] { --sl-tab: #3fb950; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='orange'] { --sl-tab: #f5a524; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='red'] { --sl-tab: #f2545b; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='purple'] { --sl-tab: #a78bfa; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='teal'] { --sl-tab: #39c5cf; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='yellow'] { --sl-tab: #e3b341; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row[data-tc='pink'] { --sl-tab: #f778ba; }
+/* The tile carries the colour, so Tern's separate colour dot is redundant. */
+html.tn-themed[data-theme='dark'] #sidebar .nav-row .tn-tc { display: none; }
+html.tn-themed[data-theme='dark'] #sidebar .nav-row .tn-dk {
+    --dk: 22px;
+}
+/* Session icons are a white tile (svg) under a glyph layer; painting the glyph layer recolors the tile.
+   Program icons (zsh, omp, notes) have no glyph layer and keep their own art. */
+html.tn-themed[data-theme='dark'] #sidebar .nav-row .tn-dk-g {
+    border-radius: 3px;
+    background: var(--sl-tab);
+    color: var(--sl-void);
+    /* Glyphs sit high in Tern's 1-line box, emoji also left; this centres both to within ~0.5px
+       (measured on every sidebar tile; what's left is each glyph's own lopsided shape). */
+    padding: 2.4px 0 0 1.4px;
+}
+
+/* ── omp chat density ─────────────────────────────────────────────────────
+ * Tern's omp reader sets prose at 14px/1.65 inside an 880px column with 20px between blocks,
+ * sized for a proportional face. In a monospace that reads large and loose, so the reader
+ * runs a size smaller, tighter and wider. Tune the three variables to taste.
+ */
+html.tn-themed[data-theme='dark'] {
+    --sl-read-fs: 13px;
+    --sl-read-lh: 1.45;
+    --sl-read-measure: 1040px;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader.sf-main {
+    --rd-measure: var(--sl-read-measure);
+    gap: 16px;
+    padding: 14px 14px 12px;
+}
+/* The hover-only usage line under a reply (time · tokens · cost) and the tools under your
+   message hang below their block (top: 100%) inside the gap; slimmed to fit the 16px gap
+   instead of spilling over the next block. */
+html.tn-themed[data-theme='dark'] .sf-chat-reader :is([data-role='omp.turn.usage'], [data-role='omp.user.tools']) {
+    padding-top: 0;
+    line-height: 1.1;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader [data-role^='omp.assistant'] > .sf-md {
+    gap: 8px;
+    font-size: var(--sl-read-fs);
+    line-height: var(--sl-read-lh);
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader [data-role^='omp.assistant'] > .sf-md .md :is(p, ul, ol) {
+    margin-bottom: 8px;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader [data-role^='omp.assistant'] > .sf-md .md li {
+    margin-bottom: 3px;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader [data-role^='omp.assistant'] > .sf-md .md :not(pre) > code {
+    font-size: 12px;
+    padding: 1px 5px;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader:not(.sf-h-annotated) [data-role^='omp.assistant'] > .sf-md .md :is(h1, h2, h3, h4) {
+    margin: 10px 0 6px;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader:not(.sf-h-annotated) [data-role^='omp.assistant'] > .sf-md .md h1 { font-size: 17px; }
+html.tn-themed[data-theme='dark'] .sf-chat-reader:not(.sf-h-annotated) [data-role^='omp.assistant'] > .sf-md .md h2 { font-size: 15px; }
+html.tn-themed[data-theme='dark'] .sf-chat-reader:not(.sf-h-annotated) [data-role^='omp.assistant'] > .sf-md .md h3 { font-size: 14px; }
+html.tn-themed[data-theme='dark'] .sf-chat-reader:not(.sf-h-annotated) [data-role^='omp.assistant'] > .sf-md .md h4 { font-size: var(--sl-read-fs); }
+html.tn-themed[data-theme='dark'] .sf-chat-reader .sf-card[data-role='omp.user'] .sf-md .md {
+    font-size: var(--sl-read-fs);
+    line-height: var(--sl-read-lh);
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader .sf-card[data-role='omp.user'] > .sf-card-body {
+    max-width: 680px;
+    padding: 8px 12px;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader .sf-col[data-role^='omp.editor'] .sf-editor {
+    --sf-lh: 20px;
+    font-size: var(--sl-read-fs);
+    line-height: 20px;
+}
+/* Tool output, thinking and section rows size from --sf-fs/--sf-lh, which Tern sets inline
+   from the terminal font, already divided by the UI zoom (Settings › UI font size); only
+   !important reaches them, and these divide too so they land at the stated size on screen. */
+html.tn-themed[data-theme='dark'] .tn-pane.agent :is(.sf-region, .sf-main, .sf-dock) {
+    --sf-fs: calc(12px / var(--tn-zoom, 1)) !important;
+    --sf-lh: calc(14.5px / var(--tn-zoom, 1)) !important;
+}
+html.tn-themed[data-theme='dark'] .sf-chat-reader .sf-section-head {
+    font-size: 12.5px;
+}
+
+/* ── Sidebar foot: filter and inbox bell share one row, level with the widget bar ──
+ * Tern stacks the bell under the filter field, which leaves a near-empty row at the foot.
+ * The sidebar becomes a grid: tabs fill the top, any banner (update, restart) spans a row,
+ * and the filter and the bell sit side by side on the last row.
+ */
+html.tn-themed[data-theme='dark'].tabs-v #sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    column-gap: 6px;
+    row-gap: 6px;
+    padding-bottom: 0;
+}
+html.tn-themed[data-theme='dark'].tabs-v #sidebar > * {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+html.tn-themed[data-theme='dark'].tabs-v #sidebar > .tn-vt:not(.tn-vt-ghosts) {
+    grid-row: 1;
+}
+html.tn-themed[data-theme='dark'].tabs-v #sidebar > .tn-vt-ghosts {
+    grid-row: 1 / -1;
+}
+html.tn-themed[data-theme='dark'].tabs-v #sidebar > .tn-vt-find {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+}
+html.tn-themed[data-theme='dark'].tabs-v #sidebar > .tn-ib-foot {
+    grid-column: 2;
+    grid-row: 3;
+    width: 30px;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 1px var(--sl-line-2);
+}
+
+/* Widget hover cards (Tern's and the powerline plugin's), squared like every other popover. */
+html.tn-themed[data-theme='dark'] .kit-popover.wgc {
+    border-radius: 0;
+    background: var(--sl-card);
+    box-shadow: 0 0 0 1px var(--sl-line-2), 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+}
+html.tn-themed[data-theme='dark'] .kit-popover.wgc .wgc-btn {
+    border-radius: 0;
+}
+
+/* Pane headers (Settings › "Pane headers"): every pane of the tab you're on is named, and the
+   one you're in is lit blue, like the current tab. */
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane > .tn-head {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: inset 0 -1px 0 var(--sl-line);
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane > .tn-head .tn-title {
+    font-size: 12px;
+    color: var(--sl-ink-3);
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.on > .tn-head {
+    background: rgb(from var(--sl-blue) r g b / 9%);
+    box-shadow: inset 0 -2px 0 var(--sl-blue);
+}
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.on > .tn-head .tn-title {
+    color: var(--sl-ink);
+}
+
+/*
+ * Side tab rows: the label owns the row. The shortcut hint and close button take ~35px of every row,
+ * so they show only on the row under the pointer.
+ */
+html.tn-themed[data-theme='dark'] #sidebar .nav-row:not(:hover) :is(.hint, .tn-tx) {
+    display: none;
+}
+/* The active tab: a filled row with a solid blue spine, bright bold label. */
+html.tn-themed[data-theme='dark'] #sidebar .nav-row.on {
+    background-color: rgb(from var(--sl-blue) r g b / 24%);
+    box-shadow:
+        inset 3px 0 0 var(--sl-blue),
+        inset 0 0 0 1px rgb(from var(--sl-blue) r g b / 60%);
+    color: #fff;
+}
+html.tn-themed[data-theme='dark'] #sidebar .nav-row.on .lbl {
+    font-weight: 600;
+}

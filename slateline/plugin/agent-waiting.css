@@ -1,0 +1,15 @@
+/* Swapped in by window.luau while the focused agent pane's agent waits for your input. */
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on::before {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 300ms ease-out, visibility 0s;
+    animation: slAgentPulse 1.4s ease-in-out infinite alternate;
+}
+html.inactive.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on::before {
+    animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+    html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.agent.on::before {
+        animation: none;
+    }
+}
