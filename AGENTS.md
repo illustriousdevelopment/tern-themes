@@ -9,7 +9,9 @@ git clone https://github.com/illustriousdevelopment/tern-themes
 tern-themes/slateline/install.sh        # needs tern, git and python3 on PATH
 ```
 
-Then ask the user to run **Reload settings** and **Reload plugins** from Tern's command palette (⌘K), or to restart Tern. A window keeps the settings it holds until told to read them again; there is no command-line way to make it.
+Then ask the user to run **Reload settings** and **Reload plugins** from Tern's command palette (⌘K), or to restart Tern. A window keeps the settings it holds until told to read them again.
+
+Do not script that reload yourself with `tern ctl plugins run reload_config`. Run straight after the installer linked the plugins, it crashed Tern 1.0.2 once (`Lua instance passed Value created from a different main Lua state`); the sessions survived in the daemon, but every window closed.
 
 Check the install:
 
