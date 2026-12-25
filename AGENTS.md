@@ -43,6 +43,12 @@ powerline/                   Tern plugin `powerline`: six widget-bar widgets
   plugin.toml
   host.luau                  registers the widgets, renders from the last sample, handles card buttons
   collect.py                 samples CPU, kubectl context, Spotify; also the two write actions
+backdrop/                    Tern plugin `backdrop`: a picture behind each pane, changed hourly
+  plugin.toml
+  backdrop.css               where the pictures paint, and the tint over them
+  window.luau                picks the period's two pictures, sets them as --bd-a and --bd-b
+  sync.py                    links a folder of pictures into images/ and writes images/index.txt
+  images/                    the user's pictures: ignored by git, never commit them
 ```
 
 ## Change, then check
@@ -52,6 +58,7 @@ powerline/                   Tern plugin `powerline`: six widget-bar widgets
 | Any file in `slateline/plugin/` | `tern plugin reload slateline` |
 | `tools/gen_statusline.py` | `python3 slateline/tools/gen_statusline.py && tern plugin reload slateline` |
 | `powerline/` | `tern plugin reload powerline`, then `python3 powerline/collect.py metrics` and `… music` |
+| `backdrop/` | `tern plugin reload backdrop`. For `sync.py`, run it with no argument (it reuses the last folder) and check `images/index.txt` lists every file in `images/`. |
 | `theme/slateline.json` | Nothing: Tern watches theme files and applies them within a second. Keep it valid JSON with exactly 16 `ansi` entries, or Tern drops the theme. |
 | `install.sh` | `bash -n slateline/install.sh`, then install and uninstall with `TERN_CONFIG_DIR` pointing at an empty temporary folder and read the `settings.json` it leaves. |
 
@@ -90,5 +97,6 @@ This repository is public. Never commit anything that identifies a person or a m
 - no home-directory paths, user names, hostnames, email addresses, cluster or context names, tokens or keys;
 - no screenshots of a real session. Stage them with made-up tab titles and widget readings and check every pixel of text before committing;
 - `slateline/.install-state.json` holds the installing user's previous settings and is ignored by git. Leave it ignored.
+- `backdrop/images/` holds the user's own pictures and `backdrop/.source` the path they came from. Both are ignored by git. Leave them ignored.
 
 Before committing, search the staged files with `git diff --cached | grep -nE '/Users/|/home/|@[a-z0-9.-]+\.[a-z]{2,}'` and read every match.

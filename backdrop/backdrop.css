@@ -1,0 +1,26 @@
+/* Backdrop: a picture behind each pane's content.
+ *
+ * window.luau sets --bd-a and --bd-b (sheet `now`) to this hour's two pictures. A tab's first
+ * pane, the one in the top-left corner, shows --bd-a; every other pane of a split shows --bd-b,
+ * so neighbours never show the same picture. Without pictures both are unset and nothing paints.
+ *
+ * The picture lies under a tint, the pane colour at --bd-tint's opacity, so text stays readable:
+ * raise the percentage for a fainter picture, lower it for a stronger one.
+ */
+
+html.tn-themed[data-theme='dark'] {
+    --bd-tint: rgb(29 37 41 / 80%);
+}
+
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane .tn-body {
+    background-image: linear-gradient(var(--bd-tint), var(--bd-tint)), var(--bd-a, none);
+    background-size: cover;
+    background-position: center;
+}
+
+/* Tern marks a pane's place, not its number: `.multi` in a split, `.edge-l` and `.edge-t` where
+ * it touches the stage's left and top edges. Only the first pane touches both. */
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.multi:not(.edge-l) .tn-body,
+html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane.multi:not(.edge-t) .tn-body {
+    background-image: linear-gradient(var(--bd-tint), var(--bd-tint)), var(--bd-b, none);
+}

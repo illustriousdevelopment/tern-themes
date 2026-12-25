@@ -80,6 +80,24 @@ After an edit, run `tern plugin reload slateline`.
 
 Tab colours: a tab whose title starts with an uppercase word and a colon (`API: rate limits`) gets a colour picked from that word, so every tab of a kind matches. A colour you set from the tab's menu wins.
 
+## Backdrop
+
+A separate plugin, `backdrop/`, that paints one of your own pictures behind each pane, under a tint so text stays readable. The picture changes on the hour. In a split, the first pane (top-left) keeps the hour's picture and the other panes show a second one. It works with any dark theme; the repository ships no pictures.
+
+```sh
+tern-themes/backdrop/sync.py ~/Pictures/wallpapers   # any folder; subfolders are searched
+tern plugin link tern-themes/backdrop
+```
+
+Run `sync.py` again (no argument needed) after adding or removing pictures. It hard-links them into `backdrop/images/`, because Tern loads a plugin's pictures only from the plugin's folder, and scales down any with a side over 2560 px (macOS only; elsewhere, keep pictures under 4096 px a side).
+
+| To change | Edit |
+| --- | --- |
+| How strong the picture is | `--bd-tint` in `backdrop/backdrop.css`: a higher percentage is fainter. |
+| How long a picture stays | `PERIOD` (seconds) in `backdrop/window.luau`. |
+
+After an edit, run `tern plugin reload backdrop`. To remove it: `tern plugin unlink backdrop`.
+
 ## Working on this repository
 
 [AGENTS.md](AGENTS.md) has the layout, the checks to run and the limits of Tern's CSS engine, written for coding agents and useful for people too.

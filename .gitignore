@@ -1,3 +1,7 @@
 .install-state.json
 .DS_Store
 __pycache__/
+backdrop/images/
+backdrop/images.new/
+backdrop/images.old/
+backdrop/.source
