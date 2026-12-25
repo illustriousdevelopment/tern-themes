@@ -1,6 +1,6 @@
 schema = 1
 id = "powerline"
 name = "Powerline widgets"
-version = "2.0.0"
+version = "2.0.1"
 description = "Widget bar widgets: Spotify (with play/pause and skip), Kubernetes context, CPU, date, clock and hostname."
 host = "host.luau"

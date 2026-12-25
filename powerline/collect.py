@@ -10,6 +10,7 @@ import ctypes.util
 import datetime
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -45,15 +46,35 @@ def cpu_ticks():
     raise RuntimeError("CPU collection supports macOS and Linux")
 
 
-def cpu_percent():
-    before, idle = cpu_ticks()
-    time.sleep(0.25)
-    after, _ = cpu_ticks()
+def busy_share(before, after, idle):
+    """Percent busy between two counter readings, or None when they don't span any time."""
     delta = [((end - start) & 0xFFFFFFFF) if sys.platform == "darwin" else end - start
              for start, end in zip(before, after)]
     total = sum(delta)
+    if total <= 0 or min(delta) < 0:
+        return None
     idle_ticks = delta[idle] + (delta[4] if sys.platform.startswith("linux") else 0)
-    return round(100 * (total - idle_ticks) / total, 1) if total else 0.0
+    return round(100 * (total - idle_ticks) / total, 1)
+
+
+def cpu_percent(since=None):
+    """Busy share since the `since` counters, and the counters now.
+
+    Without usable earlier counters (the first run), a short window stands in.
+    """
+    after, idle = cpu_ticks()
+    if since and len(since) == len(after):
+        share = busy_share(since, after, idle)
+        if share is not None:
+            return share, list(after)
+    before = after
+    for _ in range(8):  # the counters can sit still for a moment
+        time.sleep(0.25)
+        after, _ = cpu_ticks()
+        share = busy_share(before, after, idle)
+        if share is not None:
+            return share, list(after)
+    raise RuntimeError("CPU counters did not advance")
 
 
 def find_kubectl():
@@ -62,7 +83,20 @@ def find_kubectl():
     return shutil.which("kubectl", path=search_path)
 
 
-def metrics():
+def kube():
+    kubectl = find_kubectl()
+    if not kubectl:
+        return {"kube_error": "kubectl not found on PATH or in Homebrew"}
+    try:
+        return {
+            "kube": command([kubectl, "config", "current-context"]),
+            "kube_contexts": command([kubectl, "config", "get-contexts", "-o", "name"]).splitlines(),
+        }
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+        return {"kube_error": str(error)}
+
+
+def metrics(since=None):
     now = datetime.datetime.now()
     result = {
         "host": socket.gethostname().split(".")[0],
@@ -73,18 +107,10 @@ def metrics():
         "sampled_at": now.isoformat(timespec="seconds"),
     }
     try:
-        result["cpu"] = cpu_percent()
+        result["cpu"], result["cpu_ticks"] = cpu_percent(since)
     except (OSError, RuntimeError) as error:
         result["cpu_error"] = str(error)
-    kubectl = find_kubectl()
-    if not kubectl:
-        result["kube_error"] = "kubectl not found on PATH or in Homebrew"
-    else:
-        try:
-            result["kube"] = command([kubectl, "config", "current-context"])
-            result["kube_contexts"] = command([kubectl, "config", "get-contexts", "-o", "name"]).splitlines()
-        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
-            result["kube_error"] = str(error)
+    result.update(kube())
     return result
 
 
@@ -123,13 +149,14 @@ def use_context(name):
     if not kubectl:
         raise SystemExit("kubectl not found on PATH or in Homebrew")
     command([kubectl, "config", "use-context", name])
-    return metrics()
+    return kube()
 
 
 if __name__ == "__main__":
     mode, args = sys.argv[1], sys.argv[2:]
-    if mode == "metrics":
-        out = metrics()
+    if mode == "metrics" and len(args) <= 1:
+        # The previous run's `cpu_ticks`, comma-separated, when the caller has them.
+        out = metrics([int(n) for n in args[0].split(",")] if args and re.fullmatch(r"\d+(,\d+)*", args[0]) else None)
     elif mode == "music":
         out = music()
     elif mode == "spotify" and len(args) == 1 and args[0] in SPOTIFY:
@@ -137,5 +164,5 @@ if __name__ == "__main__":
     elif mode == "use-context" and len(args) == 1:
         out = use_context(args[0])
     else:
-        raise SystemExit("Expected metrics, music, spotify playpause|next|previous or use-context NAME")
+        raise SystemExit("Expected metrics [TICKS], music, spotify playpause|next|previous or use-context NAME")
     print(json.dumps(out, ensure_ascii=False))

@@ -5,12 +5,26 @@
 -- (Spotify transport, switching kube context); their clicks arrive as `widget_action` here.
 -- Place the widgets with palette › Edit widgets… (`powerline/music`, `powerline/kube`, …).
 
-local status = tern.kv.get("status") or {}
+local status = {} -- the latest sample of each collector mode, and its last failure
 local cpu_history = {} -- 0–1 samples, oldest first, for the CPU widget's graph style
 local HISTORY = 60 -- 5 minutes at the 5 s metrics interval
 
+-- The host has no clock to ask, so age is counted in the watchdog's 5 s beats.
+local beat = 0
+local seen = { metrics = 0, music = 0 } -- the beat of each mode's last sample
+local LIMIT = { metrics = 4, music = 8 } -- beats without a sample before its widgets say so
+local shown = {} -- which modes the bar currently shows as stale
+
+-- Card rows hold at most 200 characters; a longer one is left out whole.
 local function text(value)
-    return string.gsub(tostring(value), "[%c]", " ")
+    local s = string.gsub(tostring(value), "%c", " ")
+    local length = utf8.len(s)
+    if length and length > 200 then
+        s = string.sub(s, 1, utf8.offset(s, 200) - 1) .. "…"
+    elseif not length then
+        s = string.sub(s, 1, 200)
+    end
+    return s
 end
 
 local function run(argv, done)
@@ -32,32 +46,69 @@ local function collector(...)
     return { "python3", tern.plugin.dir .. "/collect.py", ... }
 end
 
+-- A failed run keeps the last sample on show; `stale` takes over once too many are missed.
 local function publish(mode, value, failure)
-    if mode == "metrics" then
-        status.metrics, status.metrics_error = value, failure
-        if value and value.cpu then
+    status[mode .. "_error"] = failure
+    if value then
+        status[mode] = value
+        seen[mode] = beat
+        if mode == "metrics" and value.cpu then
             table.insert(cpu_history, value.cpu / 100)
             if #cpu_history > HISTORY then
                 table.remove(cpu_history, 1)
             end
         end
-    else
-        status.music, status.music_error = value, failure
     end
-    -- The stored copy only warms the widgets after a restart; a full disk must not stop the display.
-    pcall(tern.kv.set, "status", status)
     tern.chrome.refresh()
 end
 
 local function collect(mode, interval)
     local poll
     poll = function()
-        run(collector(mode), function(value, failure)
+        local argv = collector(mode)
+        if mode == "metrics" and status.metrics and status.metrics.cpu_ticks then
+            -- CPU is the load since the previous sample: the whole interval, not a short burst.
+            table.insert(argv, table.concat(status.metrics.cpu_ticks, ","))
+        end
+        run(argv, function(value, failure)
             tern.timer(interval, poll) -- first: a failing publish must not end the loop
             publish(mode, value, failure)
         end)
     end
     poll()
+end
+
+local function stale(mode)
+    return beat - seen[mode] > LIMIT[mode]
+end
+
+-- Samples that stop arriving, whatever the cause, must not leave a confident old number up.
+local function watch()
+    tern.timer(5000, watch)
+    beat += 1
+    local changed = false
+    for mode in LIMIT do
+        local now = stale(mode)
+        if now ~= (shown[mode] or false) then
+            shown[mode], changed = now, true
+        end
+    end
+    if changed then
+        tern.chrome.refresh()
+    end
+end
+
+local function stale_view(mode, label)
+    local last = status[mode]
+    return {
+        text = label,
+        tone = "error",
+        card = {
+            { label = "Status", text = "No fresh sample: the collector stopped answering", tone = "error" },
+            { label = "Error", text = text(status[mode .. "_error"] or "none reported"), tone = "muted" },
+            { label = "Last sample", text = if last and last.sampled_at then text(last.sampled_at) else "none", tone = "muted" },
+        },
+    }
 end
 
 -- ── Widgets ──────────────────────────────────────────────────────────────
@@ -71,12 +122,15 @@ tern.chrome.widget("music", {
     name = "Spotify",
     description = "Now playing, with play/pause and skip in its card",
     render = function()
+        if stale("music") then
+            return stale_view("music", "♪ stale")
+        end
         local music = status.music
-        if status.music_error or (music and music.state == "unavailable") then
+        if music and music.state == "unavailable" then
             return {
                 text = "♪ unavailable",
                 tone = "error",
-                card = { { label = "Spotify", text = text(status.music_error or music.error), tone = "error" } },
+                card = { { label = "Spotify", text = text(music.error), tone = "error" } },
             }
         end
         if not music or (music.state ~= "playing" and music.state ~= "paused") then
@@ -110,6 +164,9 @@ tern.chrome.widget("kube", {
     name = "Kubernetes context",
     description = "kubectl's current context; switch contexts from its card",
     render = function()
+        if stale("metrics") then
+            return stale_view("metrics", "⎈ stale")
+        end
         local m = status.metrics
         if not m then
             return nil
@@ -145,6 +202,9 @@ tern.chrome.widget("cpu", {
     description = "All cores, sampled every 5 s",
     styles = { "text", "graph" },
     render = function()
+        if stale("metrics") then
+            return stale_view("metrics", "CPU stale")
+        end
         local m = status.metrics
         if not m then
             return nil
@@ -164,7 +224,7 @@ tern.chrome.widget("cpu", {
             value = m.cpu / 100,
             series = cpu_history,
             card = {
-                { label = "Now", text = string.format("%.1f%%", m.cpu) },
+                { label = "Last 5 s", text = string.format("%.1f%%", m.cpu) },
                 { label = "Average", text = string.format("%.1f%% over %d min", 100 * sum / n, math.ceil(n * 5 / 60)) },
                 { label = "Peak", text = string.format("%.1f%%", 100 * peak) },
                 sampled_row(),
@@ -176,6 +236,9 @@ tern.chrome.widget("cpu", {
 tern.chrome.widget("date", {
     name = "Date",
     render = function()
+        if stale("metrics") then
+            return stale_view("metrics", "---- -- --")
+        end
         local m = status.metrics
         if not m then
             return nil
@@ -187,6 +250,9 @@ tern.chrome.widget("date", {
 tern.chrome.widget("clock", {
     name = "Clock",
     render = function()
+        if stale("metrics") then
+            return stale_view("metrics", "--:--")
+        end
         local m = status.metrics
         if not m then
             return nil
@@ -224,7 +290,11 @@ tern.on("widget_action", function(ev)
         local name = contexts[tonumber(string.match(ev.row, "^ctx%-(%d+)$") or "")]
         if name then
             run(collector("use-context", name), function(value, failure)
-                publish("metrics", value, failure)
+                if value and status.metrics then
+                    status.metrics.kube, status.metrics.kube_contexts, status.metrics.kube_error = value.kube, value.kube_contexts, value.kube_error
+                end
+                status.metrics_error = failure
+                tern.chrome.refresh()
             end)
         end
         return true
@@ -234,3 +304,4 @@ end)
 
 collect("metrics", 5000)
 collect("music", 10000)
+watch()

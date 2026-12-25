@@ -56,13 +56,13 @@ Copy `slateline/theme/slateline.json` into the `themes` folder inside Tern's con
 
 ### What the widgets run on your computer
 
-The `powerline` plugin runs `powerline/collect.py` with `python3` every 5 seconds (every 10 for Spotify). It reads, and sends nothing anywhere:
+The `powerline` plugin runs `powerline/collect.py` with `python3` every 5 seconds (every 10 for Spotify). A widget whose samples stop arriving says `stale` instead of keeping an old value. It reads, and sends nothing anywhere:
 
 | Widget | Reads | Buttons in its hover card |
 | --- | --- | --- |
 | Spotify (macOS only) | Track, artist and album from the Spotify app, through `osascript`. Hidden while Spotify is closed or stopped. | Previous, play/pause, next. |
 | Kubernetes context | `kubectl config current-context` and the list of contexts. It never contacts a cluster. | **Use** switches context with `kubectl config use-context`, which edits your kubeconfig for every shell. |
-| CPU | Processor counters from the system. | None. |
+| CPU | Processor counters from the system: the load across all cores since the previous sample. | None. |
 | Date, clock, host | The system clock and the computer's name. | None. |
 
 Without `kubectl`, the Kubernetes widget shows an error; remove it with **Edit widgets…**.
