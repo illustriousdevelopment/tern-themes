@@ -9,7 +9,7 @@
  */
 
 html.tn-themed[data-theme='dark'] {
-    --bd-tint: rgb(29 37 41 / 80%);
+    --bd-tint: rgb(29 37 41 / 88%);
 }
 
 html.tn-themed[data-theme='dark'] .tn-stage > .tn-pane .tn-body {
