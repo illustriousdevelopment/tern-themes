@@ -44,7 +44,8 @@ local function publish(mode, value, failure)
     else
         status.music, status.music_error = value, failure
     end
-    tern.kv.set("status", status)
+    -- The stored copy only warms the widgets after a restart; a full disk must not stop the display.
+    pcall(tern.kv.set, "status", status)
     tern.chrome.refresh()
 end
 
@@ -52,8 +53,8 @@ local function collect(mode, interval)
     local poll
     poll = function()
         run(collector(mode), function(value, failure)
+            tern.timer(interval, poll) -- first: a failing publish must not end the loop
             publish(mode, value, failure)
-            tern.timer(interval, poll)
         end)
     end
     poll()
